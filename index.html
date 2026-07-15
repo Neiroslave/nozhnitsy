@@ -1,0 +1,340 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>НОЖНИЦЫ_ОНЛАЙН — барбершоп-терминал</title>
+<meta name="description" content="Барбершоп, притворяющийся терминалом из 1989-го. Запись на стрижку через консоль: услуга → мастер → время → билет. Демо-сайт в один HTML-файл.">
+<meta name="theme-color" content="#02060A">
+<meta property="og:type" content="website">
+<meta property="og:title" content="НОЖНИЦЫ_ОНЛАЙН — барбершоп-терминал">
+<meta property="og:description" content="Запись на стрижку через консоль. Заточка ножниц… 100%. Барберы на связи… 3/3.">
+<meta property="og:locale" content="ru_RU">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='10' fill='%2302060A'/%3E%3Ctext x='32' y='44' font-size='34' text-anchor='middle' fill='%2300FFD5'%3E%E2%9C%82%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=PT+Mono&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#02060A; --ph:#00FFD5; --ph2:#27FF8A; --alert:#FF2079; --warn:#FFE600;
+  --dim:rgba(0,255,213,.55); --line:rgba(0,255,213,.3);
+  --px:'Press Start 2P',monospace; --mono:'PT Mono',monospace;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+  background:var(--bg);color:var(--ph);font-family:var(--mono);
+  font-size:16px;line-height:1.6;overflow-x:hidden;
+}
+::selection{background:var(--ph);color:var(--bg)}
+a{color:inherit}
+
+/* CRT-обвес */
+.scan{position:fixed;inset:0;z-index:50;pointer-events:none;
+  background:repeating-linear-gradient(0deg,transparent 0 2px,rgba(0,0,0,.22) 2px 3px)}
+.vig{position:fixed;inset:0;z-index:49;pointer-events:none;
+  background:radial-gradient(95% 80% at 50% 45%,transparent 55%,rgba(0,0,0,.55))}
+.crt{animation:breathe 5.5s ease-in-out infinite}
+@keyframes breathe{50%{opacity:.92}}
+
+/* глитч логотипа */
+.glitch{position:relative;display:inline-block}
+.glitch::before,.glitch::after{content:attr(data-text);position:absolute;inset:0}
+.glitch::before{text-shadow:-2px 0 var(--alert);animation:gl1 3.1s infinite steps(1)}
+.glitch::after{text-shadow:2px 0 var(--ph2);animation:gl2 2.7s infinite steps(1)}
+@keyframes gl1{0%,84%,100%{clip-path:inset(100% 0 0 0);transform:none}
+ 86%{clip-path:inset(8% 0 76% 0);transform:translate(-5px,1px)}
+ 90%{clip-path:inset(46% 0 30% 0);transform:translate(5px,-1px)}
+ 95%{clip-path:inset(72% 0 6% 0);transform:translate(-3px,0)}}
+@keyframes gl2{0%,80%,100%{clip-path:inset(100% 0 0 0);transform:none}
+ 83%{clip-path:inset(30% 0 52% 0);transform:translate(6px,-1px)}
+ 88%{clip-path:inset(78% 0 4% 0);transform:translate(-6px,1px)}
+ 94%{clip-path:inset(12% 0 70% 0);transform:translate(3px,1px)}}
+
+h1,h2{font-family:var(--px);font-weight:400;line-height:1.35;
+  text-shadow:0 0 10px rgba(0,255,213,.5)}
+h1{font-size:clamp(1.05rem,3.6vw,2.3rem);word-break:break-word}
+h2{font-size:clamp(.8rem,2vw,1.15rem);color:var(--ph2)}
+
+.wrap{max-width:1080px;margin:0 auto;padding:0 clamp(1rem,3.5vw,2.5rem)}
+
+/* терминальные окна */
+.win{border:1px solid var(--line);background:rgba(0,255,213,.028);
+  box-shadow:0 0 28px rgba(0,255,213,.07);margin-top:clamp(2rem,5vw,3.6rem)}
+.win-bar{display:flex;align-items:center;gap:.55rem;padding:.55rem .95rem;
+  border-bottom:1px solid var(--line);font-size:.7rem;color:var(--dim)}
+.win-bar .d{width:9px;height:9px;border-radius:50%}
+.d1{background:var(--alert)}.d2{background:var(--warn)}.d3{background:var(--ph2)}
+.win-bar .t{margin-left:.5rem;letter-spacing:.1em}
+.win-body{padding:clamp(1.2rem,3.5vw,2.2rem)}
+
+/* hero */
+.hero{min-height:88vh;display:grid;align-content:center;padding-top:2rem}
+.boot{margin-top:1.8rem;font-size:.92rem;min-height:9.5em}
+.boot .line{white-space:pre-wrap}
+.hero-sub{color:var(--dim);margin-top:1.2rem;max-width:36rem}
+.cta-row{display:flex;flex-wrap:wrap;gap:1rem;margin-top:1.8rem;opacity:0;transition:opacity .6s}
+.cta-row.show{opacity:1}
+.btn{
+  font-family:var(--px);font-size:.68rem;text-decoration:none;cursor:pointer;
+  color:var(--bg);background:var(--ph);border:1px solid var(--ph);padding:.9em 1.5em;
+  box-shadow:0 0 18px rgba(0,255,213,.4);transition:background .2s,color .2s,box-shadow .2s;
+}
+.btn:hover{background:var(--bg);color:var(--ph);box-shadow:0 0 26px rgba(0,255,213,.6)}
+.btn.alt{background:transparent;color:var(--ph)}
+.btn.alt:hover{background:var(--ph);color:var(--bg)}
+
+/* прайс */
+.price-row{
+  display:grid;grid-template-columns:1fr auto auto;gap:1.4rem;align-items:baseline;
+  padding:.85rem .4rem;border-bottom:1px dashed var(--line);transition:background .12s,color .12s;
+}
+.price-row:last-child{border-bottom:none}
+.price-row:hover{background:var(--ph);color:var(--bg);text-shadow:none}
+.price-row:hover .pr-note{color:var(--bg)}
+.pr-name{letter-spacing:.04em}
+.pr-note{display:block;font-size:.78rem;color:var(--dim)}
+.pr-time{font-size:.82rem;color:var(--dim)}
+.price-row:hover .pr-time{color:var(--bg)}
+.pr-cost{font-family:var(--px);font-size:.75rem}
+
+/* мастера */
+.masters{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:1.2rem}
+.master{border:1px solid var(--line);padding:1.3rem 1.2rem}
+.master h3{font-family:var(--px);font-size:.72rem;margin-bottom:1rem;color:var(--ph)}
+.master p{font-size:.84rem;color:var(--dim)}
+.status{display:inline-flex;align-items:center;gap:.5rem;margin-top:1rem;font-size:.74rem}
+.status .dot{width:8px;height:8px;border-radius:50%;background:var(--ph2);
+  box-shadow:0 0 8px var(--ph2);animation:pulse 1.6s infinite}
+.status.busy .dot{background:var(--warn);box-shadow:0 0 8px var(--warn)}
+@keyframes pulse{50%{opacity:.35}}
+
+/* терминал записи */
+.log{font-size:.94rem;min-height:6em}
+.log .line{white-space:pre-wrap;word-break:break-word}
+.log .sys{color:var(--ph)}
+.log .usr{color:var(--warn)}
+.log .ok{color:var(--ph2)}
+.log pre{font-family:var(--mono);color:var(--alert);text-shadow:0 0 10px rgba(255,32,121,.45);
+  margin:.6em 0;overflow-x:auto}
+.cmds{display:flex;flex-wrap:wrap;gap:.7rem;margin:.9rem 0 .3rem}
+.cmd{
+  font-family:var(--mono);font-size:.84rem;cursor:pointer;color:var(--ph);
+  background:transparent;border:1px solid var(--line);padding:.5em 1em;transition:all .15s;
+}
+.cmd:hover:not(:disabled){background:var(--ph);color:var(--bg)}
+.cmd:disabled{opacity:.32;cursor:not-allowed;text-decoration:line-through}
+.cur{animation:blink 1s steps(1) infinite}
+@keyframes blink{50%{opacity:0}}
+
+/* футер */
+footer{
+  margin-top:clamp(2.5rem,6vw,4rem);border-top:1px solid var(--line);
+  padding:1.1rem clamp(1rem,3.5vw,2.5rem);display:flex;flex-wrap:wrap;gap:.7rem;
+  justify-content:space-between;font-size:.72rem;color:var(--dim);
+}
+
+/* появления */
+.rv{opacity:0;transform:translateY(22px);
+  transition:opacity .7s cubic-bezier(.22,1,.36,1),transform .7s cubic-bezier(.22,1,.36,1)}
+.rv.on{opacity:1;transform:none}
+
+@media (max-width:640px){
+  .price-row{grid-template-columns:1fr auto;row-gap:.2rem}
+  .pr-time{grid-column:1}
+  .log pre{font-size:.72rem}
+}
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  .scan,.vig{display:none}
+  .crt,.glitch::before,.glitch::after,.status .dot,.cur{animation:none}
+  .rv{opacity:1;transform:none;transition:none}
+}
+</style>
+</head>
+<body>
+<div class="scan" aria-hidden="true"></div>
+<div class="vig" aria-hidden="true"></div>
+
+<div class="crt wrap">
+
+  <section class="hero">
+    <h1 class="glitch" data-text="НОЖНИЦЫ_ОНЛАЙН">НОЖНИЦЫ_ОНЛАЙН</h1>
+    <p class="hero-sub">барбершоп, притворяющийся терминалом из 1989-го.
+      машинки настоящие, ножницы острые, dial-up не нужен.</p>
+    <div class="boot" id="boot" aria-live="polite"></div>
+    <div class="cta-row" id="ctaRow">
+      <a class="btn" href="#booking">запустить запись.exe</a>
+      <a class="btn alt" href="#price">прайс.txt</a>
+    </div>
+  </section>
+
+  <section class="win rv" id="price">
+    <div class="win-bar"><span class="d d1"></span><span class="d d2"></span><span class="d d3"></span><span class="t">прайс.txt — только чтение</span></div>
+    <div class="win-body">
+      <h2>// услуги и тарифы</h2>
+      <div style="margin-top:1.2rem">
+        <div class="price-row"><span class="pr-name">СТРИЖКА_КЛАССИК<span class="pr-note">ножницы, расчёска, разговор по желанию</span></span><span class="pr-time">45 мин</span><span class="pr-cost">1200 ₽</span></div>
+        <div class="price-row"><span class="pr-name">ФЕЙД_МАШИНКА<span class="pr-note">градиент от нуля, границы как в векторе</span></span><span class="pr-time">60 мин</span><span class="pr-cost">1500 ₽</span></div>
+        <div class="price-row"><span class="pr-name">БОРОДА_КОМПЛЕКС<span class="pr-note">форма, бритва, горячее полотенце</span></span><span class="pr-time">30 мин</span><span class="pr-cost">900 ₽</span></div>
+        <div class="price-row"><span class="pr-name">КОРОЛЬ_ВЕЧЕРА<span class="pr-note">стрижка + борода + виски. в стакане</span></span><span class="pr-time">90 мин</span><span class="pr-cost">2400 ₽</span></div>
+        <div class="price-row"><span class="pr-name">ПОД_НОЛЬ<span class="pr-note">обратной дороги нет. уважаем решение</span></span><span class="pr-time">20 мин</span><span class="pr-cost">800 ₽</span></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="win rv" id="masters">
+    <div class="win-bar"><span class="d d1"></span><span class="d d2"></span><span class="d d3"></span><span class="t">мастера.db — 3 записи</span></div>
+    <div class="win-body">
+      <h2>// кто стрижёт</h2>
+      <div class="masters" style="margin-top:1.2rem">
+        <div class="master"><h3>БАРБЕР_01 «ЛЕЗВИЕ»</h3>
+          <p>стаж: 9 лет<br>профиль: фейды, геометрия<br>слабость: идеальные виски</p>
+          <span class="status"><span class="dot"></span>online</span></div>
+        <div class="master"><h3>БАРБЕР_02 «ТУМАН»</h3>
+          <p>стаж: 7 лет<br>профиль: ножницы, классика<br>слабость: работает молча. идеально</p>
+          <span class="status"><span class="dot"></span>online</span></div>
+        <div class="master"><h3>БАРБЕР_03 «ДЯДЯ_СЁМА»</h3>
+          <p>стаж: 23 года<br>профиль: видел всё<br>слабость: расскажет, как раньше стригли</p>
+          <span class="status busy"><span class="dot"></span>занят до 15:00</span></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="win rv" id="booking">
+    <div class="win-bar"><span class="d d1"></span><span class="d d2"></span><span class="d d3"></span><span class="t">запись.exe — интерактивный сеанс</span></div>
+    <div class="win-body">
+      <h2>// запись на стрижку</h2>
+      <div class="log" id="log" aria-live="polite"></div>
+      <div class="cmds" id="cmds">
+        <button class="cmd" id="startBtn">./начать_запись --сегодня</button>
+      </div>
+    </div>
+  </section>
+
+</div>
+
+<footer>
+  <span>НОЖНИЦЫ_ОНЛАЙН © 2026 — вымышленный барбершоп, демо-сайт</span>
+  <span>аптайм сеанса <span id="uptime">00:00:00</span> <span class="cur">▮</span></span>
+  <span>один html · press start 2p + pt mono</span>
+</footer>
+
+<script>
+const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const SPEED = reduced ? 0 : 14;
+
+// --- печатающая машинка ---
+function typeLine(container, text, cls = 'sys'){
+  return new Promise(res => {
+    const div = document.createElement('div');
+    div.className = 'line ' + cls;
+    container.appendChild(div);
+    if (SPEED === 0){ div.textContent = text; res(); return; }
+    let i = 0;
+    const iv = setInterval(() => {
+      div.textContent = text.slice(0, ++i) + (i < text.length ? '▮' : '');
+      if (i >= text.length){ clearInterval(iv); res(); }
+    }, SPEED);
+  });
+}
+
+// --- boot-последовательность hero ---
+const boot = document.getElementById('boot');
+(async () => {
+  await typeLine(boot, '> ножницы_онлайн v2.6 … загрузка ядра барбершопа');
+  await typeLine(boot, '> заточка ножниц ……………… 100%');
+  await typeLine(boot, '> прогрев машинки …………… ок');
+  await typeLine(boot, '> барберы на связи …………… 3/3', 'ok');
+  await typeLine(boot, '> система готова. записывайтесь ▼', 'ok');
+  document.getElementById('ctaRow').classList.add('show');
+})();
+
+// --- терминал записи ---
+const log = document.getElementById('log');
+const cmds = document.getElementById('cmds');
+const SERVICES = [
+  ['СТРИЖКА_КЛАССИК', 1200], ['ФЕЙД_МАШИНКА', 1500], ['БОРОДА_КОМПЛЕКС', 900],
+  ['КОРОЛЬ_ВЕЧЕРА', 2400], ['ПОД_НОЛЬ', 800],
+];
+const MASTERS = ['ЛЕЗВИЕ', 'ТУМАН', 'ДЯДЯ_СЁМА'];
+const SLOTS = ['12:00', '13:30', '15:00', '16:30', '18:00', '19:30'];
+// случайно занятые слоты — новые на каждую загрузку
+const busy = new Set();
+while (busy.size < 2) busy.add(SLOTS[Math.random() * SLOTS.length | 0]);
+
+function options(list, onPick){
+  cmds.innerHTML = '';
+  list.forEach(([label, disabled]) => {
+    const b = document.createElement('button');
+    b.className = 'cmd';
+    b.textContent = label;
+    if (disabled){ b.disabled = true; }
+    else b.addEventListener('click', () => { cmds.innerHTML = ''; onPick(label); });
+    cmds.appendChild(b);
+  });
+}
+
+async function step2(service){
+  await typeLine(log, '$ услуга: ' + service, 'usr');
+  await typeLine(log, '> кто стрижёт?');
+  options(MASTERS.map(m => [m, false]), step3);
+}
+async function step3(master){
+  await typeLine(log, '$ мастер: ' + master, 'usr');
+  await typeLine(log, '> свободное время на сегодня:');
+  options(SLOTS.map(s => [busy.has(s) ? s + ' [занято]' : s, busy.has(s)]), step4);
+}
+async function step4(slot){
+  await typeLine(log, '$ время: ' + slot, 'usr');
+  await typeLine(log, '> оформляю……');
+  const id = (Math.random() * 0xffff | 0).toString(16).toUpperCase().padStart(4, '0');
+  const svc = log.querySelector('.usr').textContent.replace('$ услуга: ', '');
+  const mst = log.querySelectorAll('.usr')[1].textContent.replace('$ мастер: ', '');
+  const W = 30;
+  const row = (s) => '│ ' + s.padEnd(W - 4) + ' │';
+  const pre = document.createElement('pre');
+  pre.textContent = [
+    '┌' + '─'.repeat(W - 2) + '┐',
+    row('БИЛЕТ #' + id),
+    row('услуга: ' + svc),
+    row('мастер: ' + mst),
+    row('сегодня, ' + slot.replace(' [занято]', '')),
+    row('оплата на месте · нал/QR'),
+    '└' + '─'.repeat(W - 2) + '┘',
+  ].join('\n');
+  log.appendChild(pre);
+  await typeLine(log, '> запись подтверждена. не опаздывайте ✂', 'ok');
+  options([['./сбросить --всё', false]], reset);
+}
+async function reset(){
+  log.innerHTML = '';
+  start();
+}
+async function start(){
+  await typeLine(log, '> выберите услугу:');
+  options(SERVICES.map(([n, p]) => [`${n} — ${p} ₽`, false]), picked => step2(picked.split(' — ')[0]));
+}
+document.getElementById('startBtn').addEventListener('click', async () => {
+  cmds.innerHTML = '';
+  await typeLine(log, '$ ./начать_запись --сегодня', 'usr');
+  start();
+});
+
+// --- аптайм ---
+const t0 = Date.now();
+const up = document.getElementById('uptime');
+setInterval(() => {
+  const s = (Date.now() - t0) / 1000 | 0;
+  const p = (n) => String(n).padStart(2, '0');
+  up.textContent = `${p(s / 3600 | 0)}:${p(s / 60 % 60 | 0)}:${p(s % 60)}`;
+}, 1000);
+
+// --- появления окон ---
+const io = new IntersectionObserver(es => es.forEach(e => {
+  if (e.isIntersecting){ e.target.classList.add('on'); io.unobserve(e.target); }
+}), { threshold: .15 });
+document.querySelectorAll('.rv').forEach(el => io.observe(el));
+</script>
+</body>
+</html>
